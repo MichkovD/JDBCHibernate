@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
+import java.io.Serializable;
 
 @Data
 // кто виноват, что за меня уже кто-то написал get set equal hash str
@@ -13,7 +14,7 @@ import javax.persistence.*;
 @Builder
 @Entity
 @Table (name = "user", schema = "public")
-public class User {
+public class User implements Serializable{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -31,7 +32,7 @@ public class User {
 
     }
 
-    public User(String name, String lastName, Byte age) {
+    public User(String name, String lastName, Byte age){
         this.name = name;
         this.lastName = lastName;
         this.age = age;
