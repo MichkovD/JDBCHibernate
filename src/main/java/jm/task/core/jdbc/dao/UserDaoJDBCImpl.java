@@ -2,6 +2,7 @@ package jm.task.core.jdbc.dao;
 
 import jm.task.core.jdbc.exception.DaoException;
 import jm.task.core.jdbc.model.User;
+import jm.task.core.jdbc.util.PropertiesUtil;
 import jm.task.core.jdbc.util.Util;
 
 import java.sql.Connection;
@@ -10,46 +11,37 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.annotations.common.util.impl.LoggerFactory;
+import org.jboss.logging.Logger;
 
 public class UserDaoJDBCImpl implements UserDao {
+    private static final Logger logger = LoggerFactory.logger(UserDaoJDBCImpl.class);
+
     public UserDaoJDBCImpl() {
 
     }
-    public static final String CREATE_USER_TABLE_SQL = """ 
-               create table if not exists "user"(
-                       id SERIAL PRIMARY KEY,
-                       name VARCHAR(255),
-                       last_name VARCHAR(255),
-                       age smallint
-               );
-               """;
-    public static final String SAVE_USER_SQL = """
-                insert into "user" (name, last_name, age)
-                values (?, ?, ?)
-               """;
 
-    public static final String GET_ALL_USERS_SQL = """
-               select * from "user";
-               """;
+    public static final String CREATE_USER_TABLE_SQL = PropertiesUtil.getSQL("user.create.table");
 
-    /// /// for singleton pattern
+    public static final String SAVE_USER_SQL = PropertiesUtil.getSQL("user.insert");
+
+    public static final String GET_ALL_USERS_SQL = PropertiesUtil.getSQL("user.get.all");
+
     public static final UserDaoJDBCImpl INSTANCE = new UserDaoJDBCImpl();
 
     public static UserDaoJDBCImpl getInstance() {
         return INSTANCE;
     }
 
-    /// ///all of the above for singleton pattern
-    ///
-
     public void createUsersTable() {
         try(Connection con = Util.open();
             PreparedStatement st = con.prepareStatement(CREATE_USER_TABLE_SQL))
         {
-            System.out.println("Connect есть. Создаю таблицу JDBC");
             st.execute();
+            logger.info("JDBC: Table created successfully");
         } catch (SQLException e) {
-            throw new DaoException(e);
+            logger.error("JDBC: Error creating table", e);
+            throw new DaoException("JDBC implementation failed",e);
         }
     }
 
@@ -57,10 +49,11 @@ public class UserDaoJDBCImpl implements UserDao {
         try(Connection con = Util.open();
             PreparedStatement st = con.prepareStatement("drop table if exists public.user"))
         {
-            System.out.println("Connect есть. Удаляю саму табличку JDBC");
+            logger.info("JDBC: Table dropped successfully");
             st.execute();
         } catch (SQLException e) {
-            throw new DaoException(e);
+            logger.error("JDBC: Error dropping table", e);
+            throw new DaoException("JDBC implementation failed",e);
         }
     }
 
@@ -72,9 +65,10 @@ public class UserDaoJDBCImpl implements UserDao {
             st.setString(2, lastName);
             st.setByte(3, age);
             st.execute();
-            System.out.println(" User с именем – " + name + " добавлен в базу данных JDBC)");
+            logger.info("JDBC: user added successfully");
         } catch (SQLException e) {
-            throw new DaoException(e);
+            logger.error("JDBC: Error adding user", e);
+            throw new DaoException("JDBC implementation failed",e);
         }
 
     }
@@ -83,11 +77,12 @@ public class UserDaoJDBCImpl implements UserDao {
         try(Connection con = Util.open();
             PreparedStatement st = con.prepareStatement("delete from public.user where id = ?"))
         {
-            System.out.println("Connect есть. Удаляю JDBC");
+            logger.info("JDBC: user removed successfully");
             st.setLong(1, id);
             st.execute();
         } catch (SQLException e) {
-            throw new DaoException(e);
+            logger.error("JDBC: Error removing user", e);
+            throw new DaoException("JDBC implementation failed",e);
         }
     }
 
@@ -106,17 +101,17 @@ public class UserDaoJDBCImpl implements UserDao {
                 usersList.add(user);
             }
         } catch (SQLException e) {
-            throw new DaoException(e);
+            logger.error("JDBC: Error getting all users", e);
+            throw new DaoException("JDBC implementation failed",e);
         }
-
         return usersList;
     }
 
     public void cleanUsersTable() {
         try(Connection con = Util.open();
-            PreparedStatement st = con.prepareStatement("delete from public.user"))
+            PreparedStatement st = con.prepareStatement(PropertiesUtil.getSQL("user.clean.table")))
         {
-            System.out.println("Connect есть. Удаляю всех user JDBC");
+            logger.info("Connect есть. Удаляю всех user JDBC");
             st.execute();
         } catch (SQLException e) {
             throw new DaoException(e);
@@ -124,13 +119,3 @@ public class UserDaoJDBCImpl implements UserDao {
     }
 }
 
-/*
-        try(Connection con = Util.open();
-PreparedStatement st = con.prepareStatement(CREATE_USER_TABLE_SQL))
-        {
-        System.out.println("Connerct есть");
-            st.execute();
-        } catch (SQLException e) {
-        throw new DaoException(e);
-        }
-*/

@@ -4,15 +4,23 @@ import jm.task.core.jdbc.dao.UserDao;
 import jm.task.core.jdbc.dao.UserDaoHibernateImpl;
 import jm.task.core.jdbc.dao.UserDaoJDBCImpl;
 import jm.task.core.jdbc.model.User;
+import jm.task.core.jdbc.util.PropertiesUtil;
 
 import java.util.List;
 
 public class UserServiceImpl implements UserService {
-    // change between JDBC and Hiber
-    //public UserDao userDao = UserDaoJDBCImpl.getInstance();
-    public UserDao userDao = UserDaoHibernateImpl.getInstance();
+
+    private static final boolean switchToHibernate = Boolean.parseBoolean(PropertiesUtil.get("switchToHibernate"));
+    public UserDao userDao = getUserDao();
+
+    private UserDao getUserDao(){
+        if (switchToHibernate){
+            return UserDaoHibernateImpl.getInstance();
+        }
+        return UserDaoJDBCImpl.getInstance();
+    }
+
     public void createUsersTable() {
-        System.out.println("Creating user tableUSERSERVICE");
         userDao.createUsersTable();
     }
 

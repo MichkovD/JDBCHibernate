@@ -8,9 +8,10 @@ import lombok.NoArgsConstructor;
 import javax.persistence.*;
 import java.io.Serializable;
 
-@Data
-// кто виноват, что за меня уже кто-то написал get set equal hash str
+
+
 @AllArgsConstructor
+@NoArgsConstructor
 @Builder
 @Entity
 @Table (name = "user", schema = "public")
@@ -28,9 +29,6 @@ public class User implements Serializable{
     @Column
     private Byte age;
 
-    public User() {
-
-    }
 
     public User(String name, String lastName, Byte age){
         this.name = name;
@@ -73,7 +71,6 @@ public class User implements Serializable{
     @Override
     public String toString() {
         return "User{" +
-               "id=" + id +
                ", name='" + name + '\'' +
                ", lastName='" + lastName + '\'' +
                ", age=" + age +
