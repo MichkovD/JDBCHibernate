@@ -1,19 +1,18 @@
 package jm.task.core.jdbc.dao;
 
-import jm.task.core.jdbc.exception.DaoException;
+import jm.task.core.jdbc.exception.DatabaseException;
 import jm.task.core.jdbc.model.User;
 import jm.task.core.jdbc.util.PropertiesUtil;
 import jm.task.core.jdbc.util.Util;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.common.util.impl.LoggerFactory;
-import org.hibernate.cfg.Configuration;
 import org.hibernate.query.Query;
 import org.jboss.logging.Logger;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+
 import java.util.List;
 
-public class UserDaoHibernateImpl implements UserDao {
+@NoArgsConstructor
+public class    UserDaoHibernateImpl implements UserDao {
     private static final Logger logger = LoggerFactory.logger(UserDaoJDBCImpl.class);
 
     private static final String CREATE_TABLE_SQL = PropertiesUtil.getSQL("user.create.table");
@@ -26,10 +25,6 @@ public class UserDaoHibernateImpl implements UserDao {
 
     public static UserDaoHibernateImpl getInstance() {
         return INSTANCE;
-    }
-
-    public UserDaoHibernateImpl() {
-
     }
 
     @Override
@@ -49,8 +44,7 @@ public class UserDaoHibernateImpl implements UserDao {
             session.getTransaction().commit(); //end
             logger.info("Hibernate: dropping table successfully");
         } catch (RuntimeException e) {
-            logger.error("Hibernate: Error dropping users", e);
-            throw new DaoException("Hibernate implementation failed",e);
+            throw new DatabaseException("Hibernate implementation failed",e);
         }
     }
 
@@ -67,8 +61,7 @@ public class UserDaoHibernateImpl implements UserDao {
             session.getTransaction().commit(); //end
             logger.info("Hibernate: saving user successfully");
         } catch (RuntimeException e) {
-            logger.error("Hibernate: Error saving user", e);
-            throw new DaoException("Hibernate implementation failed",e);
+            throw new DatabaseException("Hibernate implementation failed",e);
         }
     }
 
@@ -80,8 +73,7 @@ public class UserDaoHibernateImpl implements UserDao {
             session.getTransaction().commit(); //end
             logger.info("Hibernate: removing user by ID");
         } catch (RuntimeException e) {
-            logger.error("Hibernate: Error removing user", e);
-            throw new DaoException("Hibernate implementation failed",e);
+            throw new DatabaseException("Hibernate implementation failed",e);
         }
     }
 
@@ -108,7 +100,7 @@ public class UserDaoHibernateImpl implements UserDao {
             session.getTransaction().commit(); //end
             logger.info("Hibernate: cleaning all users successfully");
         } catch (RuntimeException e) {
-            throw new DaoException(e);
+            throw new DatabaseException(e);
         }
     }
 }

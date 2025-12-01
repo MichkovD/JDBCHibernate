@@ -1,6 +1,6 @@
 package jm.task.core.jdbc.dao;
 
-import jm.task.core.jdbc.exception.DaoException;
+import jm.task.core.jdbc.exception.DatabaseException;
 import jm.task.core.jdbc.model.User;
 import jm.task.core.jdbc.util.PropertiesUtil;
 import jm.task.core.jdbc.util.Util;
@@ -11,15 +11,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.common.util.impl.LoggerFactory;
 import org.jboss.logging.Logger;
 
+@NoArgsConstructor
 public class UserDaoJDBCImpl implements UserDao {
     private static final Logger logger = LoggerFactory.logger(UserDaoJDBCImpl.class);
-
-    public UserDaoJDBCImpl() {
-
-    }
 
     public static final String CREATE_USER_TABLE_SQL = PropertiesUtil.getSQL("user.create.table");
 
@@ -38,10 +37,8 @@ public class UserDaoJDBCImpl implements UserDao {
             PreparedStatement st = con.prepareStatement(CREATE_USER_TABLE_SQL))
         {
             st.execute();
-            logger.info("JDBC: Table created successfully");
         } catch (SQLException e) {
-            logger.error("JDBC: Error creating table", e);
-            throw new DaoException("JDBC implementation failed",e);
+            throw new DatabaseException("JDBC implementation failed",e);
         }
     }
 
@@ -52,8 +49,7 @@ public class UserDaoJDBCImpl implements UserDao {
             logger.info("JDBC: Table dropped successfully");
             st.execute();
         } catch (SQLException e) {
-            logger.error("JDBC: Error dropping table", e);
-            throw new DaoException("JDBC implementation failed",e);
+            throw new DatabaseException("JDBC implementation failed",e);
         }
     }
 
@@ -67,8 +63,7 @@ public class UserDaoJDBCImpl implements UserDao {
             st.execute();
             logger.info("JDBC: user added successfully");
         } catch (SQLException e) {
-            logger.error("JDBC: Error adding user", e);
-            throw new DaoException("JDBC implementation failed",e);
+            throw new DatabaseException("JDBC implementation failed",e);
         }
 
     }
@@ -81,8 +76,7 @@ public class UserDaoJDBCImpl implements UserDao {
             st.setLong(1, id);
             st.execute();
         } catch (SQLException e) {
-            logger.error("JDBC: Error removing user", e);
-            throw new DaoException("JDBC implementation failed",e);
+            throw new DatabaseException("JDBC implementation failed",e);
         }
     }
 
@@ -101,8 +95,7 @@ public class UserDaoJDBCImpl implements UserDao {
                 usersList.add(user);
             }
         } catch (SQLException e) {
-            logger.error("JDBC: Error getting all users", e);
-            throw new DaoException("JDBC implementation failed",e);
+            throw new DatabaseException("JDBC implementation failed",e);
         }
         return usersList;
     }
@@ -114,7 +107,7 @@ public class UserDaoJDBCImpl implements UserDao {
             logger.info("Connect есть. Удаляю всех user JDBC");
             st.execute();
         } catch (SQLException e) {
-            throw new DaoException(e);
+            throw new DatabaseException(e);
         }
     }
 }
